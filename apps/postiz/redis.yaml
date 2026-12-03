@@ -47,6 +47,7 @@ spec:
           image: redis:7.4.11
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL

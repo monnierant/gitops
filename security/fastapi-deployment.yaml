@@ -40,6 +40,10 @@ spec:
             - containerPort: 80
           securityContext:
             allowPrivilegeEscalation: false
+            # readOnlyRootFilesystem (MON-1173, KSV-0014) : Gunicorn n'ecrit
+            # que dans /dev/shm (worker_tmp_dir, dejà un tmpfs separe de la
+            # racine), donc sans risque ici.
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL

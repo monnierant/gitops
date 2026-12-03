@@ -73,6 +73,11 @@ spec:
           image: temporalio/auto-setup:1.29.7
           securityContext:
             allowPrivilegeEscalation: false
+            # readOnlyRootFilesystem (MON-1173, KSV-0014) : le script
+            # auto-setup ecrit des fichiers de config/migration temporaires ;
+            # /tmp est ajoute en filet de securite, non valide sans acces
+            # cluster (risque de regression sur le premier demarrage/migration).
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
@@ -125,7 +130,12 @@ spec:
           volumeMounts:
             - name: dynamicconfig
               mountPath: /etc/temporal/config/dynamicconfig
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: dynamicconfig
           configMap:
             name: temporal-dynamicconfig
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
