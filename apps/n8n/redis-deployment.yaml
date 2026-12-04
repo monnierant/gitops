@@ -26,6 +26,7 @@ spec:
           image: redis:8.10.2
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
@@ -48,3 +49,14 @@ spec:
               memory: 64Mi
             limits:
               memory: 64Mi
+          volumeMounts:
+            # Racine en lecture seule (MON-1173, KSV-0014) : /data n'etait
+            # jusqu'ici backe que par la couche ecrivable du conteneur (pas de
+            # PVC, cache queue n8n uniquement) ; un emptyDir le remplace a
+            # l'identique (memes garanties de persistance : aucune).
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 256Mi

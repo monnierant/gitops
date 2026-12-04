@@ -60,9 +60,28 @@ spec:
               - matchExpressions:
                   - key: node-role.kubernetes.io/control-plane
                     operator: DoesNotExist
+      # Pod Security "restricted" (MON-1173, KSV-0118). Image Next.js
+      # officielle gitroomhq/postiz-app : tourne en uid 1000 (convention
+      # node:*-slim). A verifier avant fusion, aucun acces cluster pour ce lot.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: postiz
           image: ghcr.io/gitroomhq/postiz-app:v2.24.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            # readOnlyRootFilesystem (MON-1173, KSV-0014) : risque de
+            # regression eleve pour une appli Next.js/Nx (caches .next,
+            # node_modules/.cache) non valide sans environnement de staging
+            # ni acces cluster. /tmp ajoute en filet de securite minimal.
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           # Chaque cle du Secret `postiz-providers` (JSON GCPSM
           # `k8s1-postiz-providers`) devient une variable d'environnement :
           # ajouter un provider = ajouter ses cles au JSON, rien a toucher ici.
@@ -156,12 +175,17 @@ spec:
               mountPath: /uploads
             - name: config
               mountPath: /config
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: uploads
           persistentVolumeClaim:
             claimName: postiz-uploads
         - name: config
           emptyDir: {}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress

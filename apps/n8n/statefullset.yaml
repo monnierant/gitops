@@ -29,6 +29,7 @@ spec:
             runAsUser: 1000
             runAsGroup: 0
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
@@ -68,7 +69,15 @@ spec:
           volumeMounts:
             - name: n8n-data
               mountPath: /home/node/.n8n
+            # Racine en lecture seule (MON-1173, KSV-0014) : fichiers
+            # temporaires Node/n8n (risque de regression non valide, pas
+            # d'environnement de staging ni d'acces cluster pour ce lot).
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: n8n-data
           persistentVolumeClaim:
             claimName: n8n-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

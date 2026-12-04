@@ -50,6 +50,7 @@ spec:
           image: postgres:17-alpine
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
@@ -74,6 +75,12 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
+            # Racine en lecture seule (MON-1173, KSV-0014) : socket Unix et
+            # fichiers temporaires de postgres.
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
           # Profil "a etat" : request CPU = p95, request = limite memoire =
           # 1,2 x max, pas de limite CPU.
           # Base : p95 16m / 123Mi, max 28m / 154Mi sur 52h, 2026-10-14.
@@ -84,6 +91,13 @@ spec:
               memory: 256Mi
             limits:
               memory: 256Mi
+      volumes:
+        - name: run
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
   volumeClaimTemplates:
     - metadata:
         name: data

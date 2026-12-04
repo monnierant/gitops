@@ -1,3 +1,7 @@
+# MON-1173 : le ClusterRole ne donne plus que get/list/watch, cluster-wide
+# (decouverte de services/endpoints/secrets pour le routage des ingress).
+# create/update sur secrets est desormais scope au namespace traefik-external
+# via le Role/RoleBinding ci-dessous (stockage des certificats ACME uniquement).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -5,7 +9,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["services", "endpoints", "secrets"]
-    verbs: ["get", "list", "watch", "create", "update"]
+    verbs: ["get", "list", "watch"]
   - apiGroups: ["extensions", "networking.k8s.io"]
     resources: ["ingresses", "ingressclasses"]
     verbs: ["get", "list", "watch"]
@@ -32,3 +36,30 @@ subjects:
   - kind: ServiceAccount
     name: traefik
     namespace: traefik-external # Your Traefik namespace
+---
+# Traefik n'a besoin de create/update sur des secrets que pour stocker ses
+# propres certificats ACME (resolver Let's Encrypt), dans son propre
+# namespace : jamais en ecriture sur les secrets d'autres apps.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: traefik-ingress-acme-secrets
+  namespace: traefik-external
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: traefik-ingress-acme-secrets
+  namespace: traefik-external
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: traefik-ingress-acme-secrets
+subjects:
+  - kind: ServiceAccount
+    name: traefik
+    namespace: traefik-external
