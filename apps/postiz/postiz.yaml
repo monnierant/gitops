@@ -62,7 +62,7 @@ spec:
                     operator: DoesNotExist
       containers:
         - name: postiz
-          image: ghcr.io/gitroomhq/postiz-app:v2.24.0
+          image: ghcr.io/gitroomhq/postiz-app:v2.30.0@sha256:143966e2296d3f0fbd3567d7475a3afb511ea299f5424e49271d3bde6e20e8a3
           # Chaque cle du Secret `postiz-providers` (JSON GCPSM
           # `k8s1-postiz-providers`) devient une variable d'environnement :
           # ajouter un provider = ajouter ses cles au JSON, rien a toucher ici.
