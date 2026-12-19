@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: knowledge-base
-          image: monnierant/knowledge-base:1.2.0
+          image: monnierant/knowledge-base:1.2.0@sha256:8db1d6b196a3feab22afde14a8c7fb63ac207bca745d6eb612fa35e678630583
           ports:
             - containerPort: 80
           # Profil "web/standard" : request = p95, limite memoire =
