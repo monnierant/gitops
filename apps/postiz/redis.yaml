@@ -44,7 +44,7 @@ spec:
                     operator: DoesNotExist
       containers:
         - name: redis
-          image: redis:7.4.11
+          image: redis:8.12.2@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
