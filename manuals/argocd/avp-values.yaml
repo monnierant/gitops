@@ -15,7 +15,7 @@ repoServer:
       emptyDir: {}
   initContainers:
     - name: download-tools
-      image: registry.access.redhat.com/ubi8
+      image: registry.access.redhat.com/ubi8@sha256:4d3ec8c2caa9f3ae0fb31926c6d8791158ffb2ff80adb953ab558d6e1405bf0d
       env:
         - name: AVP_VERSION
           value: 1.16.1
@@ -32,7 +32,7 @@ repoServer:
   extraContainers:
     - name: avp
       command: [/var/run/argocd/argocd-cmp-server]
-      image: registry.access.redhat.com/ubi8
+      image: registry.access.redhat.com/ubi8@sha256:4d3ec8c2caa9f3ae0fb31926c6d8791158ffb2ff80adb953ab558d6e1405bf0d
       env:
         - name: ARGOCD_ENV_AVP_TYPE
           value: kubernetessecret
@@ -57,7 +57,7 @@ repoServer:
 
     - name: avp-all
       command: [/var/run/argocd/argocd-cmp-server]
-      image: "quay.io/argoproj/argocd:{{ .Chart.AppVersion }}"
+      image: "quay.io/argoproj/argocd@sha256:07aa771c17de64d7e0dff36750ad134a94a5ed59288fd9ae878c059c785bca4e:{{ .Chart.AppVersion }}"
       env:
         - name: ARGOCD_ENV_AVP_TYPE
           value: kubernetessecret
@@ -82,7 +82,7 @@ repoServer:
 
     - name: avp-helm
       command: [/var/run/argocd/argocd-cmp-server]
-      image: "quay.io/argoproj/argocd:{{ .Chart.AppVersion }}"
+      image: "quay.io/argoproj/argocd@sha256:07aa771c17de64d7e0dff36750ad134a94a5ed59288fd9ae878c059c785bca4e:{{ .Chart.AppVersion }}"
       env:
         - name: ARGOCD_ENV_AVP_TYPE
           value: kubernetessecret
