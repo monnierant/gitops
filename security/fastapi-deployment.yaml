@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: tiangolo/uvicorn-gunicorn-fastapi:python3.11
+          image: tiangolo/uvicorn-gunicorn-fastapi:python3.11@sha256:87f37de1aac8355c14b22ba27efa123bf1d87f2df1a44a615c69383a1cd63e46
           env:
             - name: APP_MODULE
               value: "main:app" # <-- tell Gunicorn to import /app/main.py -> app
